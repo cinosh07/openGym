@@ -13,6 +13,8 @@ import { getState } from './state.js'
 import { writePlan } from './routine-tools.js'
 import { activitiesOf, readActivity, withActivity, SPORTS, TERRAINS, paceOf, isRunSport } from '../../frontend/src/lib/activities.js'
 import { mergeGarminActivities } from '../../frontend/src/lib/activities-garmin.js'
+import { setActivityReview as writeReview } from '../../frontend/src/lib/activity-review.js'
+import { REVIEW_TEXT_MAX } from '../../frontend/src/lib/activities.js'
 import { runSummary, runPlanBetween, withRunPlan, readRunPlan, addDaysISO, PLAN_KINDS } from '../../frontend/src/lib/run-plan.js'
 
 const MAX_IMPORT = 200
@@ -36,6 +38,7 @@ export const activityView = a => ({
   ...(a.load != null ? { load: a.load } : {}),
   ...(a.note ? { note: a.note } : {}),
   ...(a.sessionDate ? { counts_for_session: a.sessionDate } : {}),
+  ...(a.review ? { review: a.review } : {}),
   source: a.src,
 })
 
@@ -172,4 +175,24 @@ export const setRunPlan = {
   }),
 }
 
-export const RUN_TOOLS = [listActivities, getRunSummary, logActivity, importGarminActivities, setRunPlan]
+export const setActivityReviewTool = {
+  name: 'set_activity_review',
+  description: `Write, replace or clear the review of a logged run (or any activity): a short text meant to be read aloud by the Trail Coach app after the run (what was done against the plan, what went well, what was hard, progress, one tip for next time). It is its own field: the user's note is never touched. An empty text clears the review. Give the model that wrote it, and session_date when the run counts for a planned session (get_run_session). At most ${REVIEW_TEXT_MAX} characters. Read the activity first with list_activities (it shows the current review).`,
+  schema: {
+    activity_id: z.string().min(1).max(60).describe('The id from list_activities.'),
+    text: z.string().max(REVIEW_TEXT_MAX).describe('The review. Empty clears it.'),
+    model: z.string().max(60).optional().describe('The model that wrote it, e.g. "claude-opus-5-5". Required unless the text is empty.'),
+    session_date: isoDate().nullable().optional().describe('YYYY-MM-DD of the planned session it reviews, or null.'),
+    dry_run: z.boolean().optional().describe('Build and return the preview without saving anything.'),
+  },
+  handler: async (p, { env = process.env, fetchImpl } = {}) => writePlan({
+    env, fetchImpl, dryRun: p.dry_run === true,
+    change: S => {
+      const r = writeReview(S, p.activity_id, { text: p.text, model: p.model, session_date: p.session_date ?? null })
+      return r.problems ? r : { ...r, what: `review of activity ${p.activity_id}${r.review ? '' : ' cleared'}` }
+    },
+    view: (S, out) => ({ activity_id: out.activity_id, review: out.review, previous: out.previous }),
+  }),
+}
+
+export const RUN_TOOLS = [listActivities, getRunSummary, logActivity, importGarminActivities, setRunPlan, setActivityReviewTool]

@@ -1241,6 +1241,43 @@ paths:
         '403': { description: 'A key outside what the token may change (`scope`).' }
         '409': { description: 'The revision moved (body has `state` and `rev`), or the profile never synced (`not-synced`).' }
         '429': { description: Too many writes with this token this hour. }
+  /api/token/run/review:
+    get:
+      tags: [tokens]
+      operationId: tokenRunReview
+      summary: The spoken review of a day's run
+      description: >-
+        For the Trail Coach app, which reads it aloud after a run. The most recent run or trail
+        run of `date` (today by default, the server's local day) that has a review (written by
+        the MCP tool set_activity_review): its activity id, title, sport, the text, when it was
+        written and the planned session it reviews. `review` is null when no run of that day has
+        one. Needs Workouts at view or more.
+      security: [{ tokenAuth: [] }]
+      parameters:
+        - { name: date, in: query, required: false, schema: { type: string, description: YYYY-MM-DD } }
+      responses:
+        '200':
+          description: The day and its review (or null).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date: { type: string }
+                  review:
+                    type: object
+                    nullable: true
+                    properties:
+                      activity_id: { type: string }
+                      title: { type: string, nullable: true }
+                      sport: { type: string }
+                      text: { type: string }
+                      generated_at: { type: string, nullable: true }
+                      session_date: { type: string, nullable: true }
+        '400': { description: The date is not YYYY-MM-DD. }
+        '401': { $ref: '#/components/responses/TokenRefused' }
+        '403': { description: The token may not see workouts (`scope`). }
+        '429': { description: Too many reads with this token this minute. }
   /api/token/run/today:
     get:
       tags: [tokens]

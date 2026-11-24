@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Fifteen read-only tools, and twelve that write:
+Fifteen read-only tools, and thirteen that write:
 
 | Tool | What it answers |
 |---|---|
@@ -99,6 +99,7 @@ Fifteen read-only tools, and twelve that write:
 | `get_run_session` | The structured run session planned for a date: name, type, the steps (with repeated blocks) and the same steps unrolled one by one for a watch, totals, and whether a run did it. The Trail Coach app reads it at `GET /api/token/run/today`. Needs Plans at "See". |
 | `set_run_session` | *Writes.* Create, replace or clear a structured session ("VO2 6 × 3 min Z4 / 2 min recovery"), with the watch's rules checked (heart rate 40 to 230 bpm, 24-character names, 60 steps once unrolled, climb margin only on easy steps). Needs Plans at "Change directly". |
 | `link_activity_to_session` | *Writes.* Say which planned session a logged run counts for when it is not the one of its own day. Needs Workouts at "Change directly". |
+| `set_activity_review` | *Writes.* The spoken review of a run (read aloud by Trail Coach after the run, at `GET /api/token/run/review`): its own field, never the user note; empty text clears it. Needs Workouts at "Change directly". |
 
 `get_routine` and `preview_session` answer two different questions, and confusing them is the
 easiest way for a coach to give wrong advice. `get_routine` reports what the routine *stores*.

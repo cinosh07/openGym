@@ -3,7 +3,7 @@
 // activities.test.js, activities-garmin.test.js and run-plan.test.js.
 import { describe, test, expect, beforeEach, afterEach } from 'vitest'
 import http from 'node:http'
-import { listActivities, getRunSummary, logActivity, importGarminActivities, setRunPlan } from '../src/run-tools.js'
+import { listActivities, getRunSummary, logActivity, importGarminActivities, setRunPlan, setActivityReviewTool } from '../src/run-tools.js'
 import { getWeekPlan } from '../src/tools.js'
 import { getRunSession, setRunSession, linkActivityToSession } from '../src/session-tools.js'
 import { toolAllowed, ALL_TOOLS, TOOL_NEEDS } from '../src/server.js'
@@ -204,5 +204,42 @@ describe('structured sessions', () => {
     expect(toolAllowed('get_run_session', { plans: 'view' })).toBe(true)
     expect(toolAllowed('set_run_session', { plans: 'view' })).toBe(false)
     expect(toolAllowed('set_run_session', { plans: 'apply' })).toBe(true)
+  })
+})
+
+describe('set_activity_review', () => {
+  beforeEach(async () => { api = await stubApi(DOC()) })
+
+  test('dry run, save, read back in list_activities and get_run_session; the note stays', async () => {
+    await run(importGarminActivities, { activities: [GARMIN({ id: 950 })] })
+    const id = Object.keys(api.doc.activities)[0]
+    api.doc.activities[id].note = 'ma note'
+    await run(setRunSession, { ...SESSION, date: day(-1) })
+    const dry = await run(setActivityReviewTool, { activity_id: id, text: 'Belle séance.', model: 'claude-opus-5-5', session_date: day(-1), dry_run: true })
+    expect(dry).toMatchObject({ saved: false, dry_run: true, would_save: { activity_id: id, review: { text: 'Belle séance.', model: 'claude-opus-5-5', session_date: day(-1) } } })
+    expect(api.doc.activities[id].review).toBeUndefined()
+    const r = await run(setActivityReviewTool, { activity_id: id, text: 'Belle séance.', model: 'claude-opus-5-5', session_date: day(-1) })
+    expect(r.saved).toBe(true)
+    expect(api.doc.activities[id]).toMatchObject({ note: 'ma note', review: { text: 'Belle séance.', model: 'claude-opus-5-5' } })
+    _seedStateForTests(structuredClone(api.doc))
+    expect(listActivities.handler({}).activities[0].review).toMatchObject({ text: 'Belle séance.' })
+    expect(getRunSession.handler({ date: day(-1) }).session.reviews).toEqual([expect.objectContaining({ activity_id: id, text: 'Belle séance.' })])
+  })
+
+  test('an empty text clears it; an unknown activity is a problem', async () => {
+    await run(importGarminActivities, { activities: [GARMIN({ id: 951 })] })
+    const id = Object.keys(api.doc.activities)[0]
+    await run(setActivityReviewTool, { activity_id: id, text: 'x', model: 'm' })
+    const cleared = await run(setActivityReviewTool, { activity_id: id, text: '' })
+    expect(cleared).toMatchObject({ saved: true, review: null, previous: { text: 'x' } })
+    expect(api.doc.activities[id].review).toBeUndefined()
+    const bad = await run(setActivityReviewTool, { activity_id: 'nope', text: 'x', model: 'm' })
+    expect(bad.saved).toBe(false)
+    expect(bad.problems[0].field).toBe('activity_id')
+  })
+
+  test('needs Workouts at apply', () => {
+    expect(toolAllowed('set_activity_review', { workouts: 'apply' })).toBe(true)
+    expect(toolAllowed('set_activity_review', { workouts: 'view', plans: 'apply' })).toBe(false)
   })
 })

@@ -53,7 +53,7 @@ import { createNotify } from './trainers/notify.js';
 import { OrgError } from './trainers/org-store.js';
 import { nutritionSourceFrom } from './sources/nutrition.js';
 import { createPermissions } from './permissions.js';
-import { runToday } from './run-today.js';
+import { runToday, runReview } from './run-today.js';
 import { createShareLog } from './share-log.js';
 import { createToken, findToken, touchToken, listTokens, revokeTokens, allows, scopedState, mergeScoped, readCategories, ScopeError, TOKEN_CATEGORIES, TOKEN_DAYS, DEFAULT_DAYS, TOKEN_PREFIX } from './tokens.js';
 import * as oauth from './oauth.js';
@@ -3087,6 +3087,20 @@ const routes = {
       if (state === UNREADABLE) { console.error('state file unreadable for', t.user.id); return json(res, 503, { error: 'state unreadable' }); }
       noteTokenRead(t);
       json(res, 200, runToday(state, q || today));
+    },
+    // The spoken review of a day's run (run-today.js runReview), for the Trail Coach app: needs
+    // Workouts at view or more (a review sits on an activity). Same ?date= as run/today.
+    'GET /api/token/run/review': async (req, res) => {
+      const t = tokenAuth(req, res); if (!t) return;
+      if (!allows(t.row.scopes, 'workouts', 'view')) return json(res, 403, { error: 'this token may not see workouts', code: 'scope' });
+      const q = new URL(req.url, 'http://x').searchParams.get('date');
+      const d = new Date();
+      const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      if (q && !/^\d{4}-\d{2}-\d{2}$/.test(q)) return json(res, 400, { error: 'date must be YYYY-MM-DD' });
+      const state = readStateStrict(t.user.id);
+      if (state === UNREADABLE) { console.error('state file unreadable for', t.user.id); return json(res, 503, { error: 'state unreadable' }); }
+      noteTokenRead(t);
+      json(res, 200, runReview(state, q || today));
     },
     'GET /api/token/data/rev': async (req, res) => {
       const t = tokenAuth(req, res); if (!t) return;

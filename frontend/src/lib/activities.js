@@ -114,7 +114,23 @@ function readRunFields(entry) {
   if (gid) f.gid = gid
   // The planned session (lib/run-plan.js) this run counts for, when it is not the one of its own day.
   if (ISO.test(String(entry.sessionDate || ''))) f.sessionDate = entry.sessionDate
+  const review = readReview(entry.review)
+  if (review) f.review = review
   return f
+}
+
+// The written review of a session (Claude's, read aloud by Trail Coach), kept apart from the note
+// the user writes: { text, generated_at, model, session_date }. Writing one never touches the note.
+export const REVIEW_TEXT_MAX = 4000
+export const REVIEW_MODEL_MAX = 60
+/** A stored review read back, or null (no text, or not an object). */
+export function readReview(r) {
+  if (!isMap(r)) return null
+  const text = typeof r.text === 'string' ? r.text.trim().slice(0, REVIEW_TEXT_MAX) : ''
+  if (!text) return null
+  const at = typeof r.generated_at === 'string' && Number.isFinite(Date.parse(r.generated_at)) ? r.generated_at : null
+  const model = typeof r.model === 'string' ? r.model.trim().slice(0, REVIEW_MODEL_MAX) : ''
+  return { text, generated_at: at, model: model || null, session_date: ISO.test(String(r.session_date || '')) ? r.session_date : null }
 }
 
 /** One stored entry read back: { d, sport, min, km?, at?, title?, src, …run fields } or null for a cleared or broken one. */

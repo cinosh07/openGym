@@ -33,9 +33,10 @@ export const TOOL_NEEDS = {
   log_activity: ['workouts', 'apply'], import_garmin_activities: ['workouts', 'apply'], set_run_plan: ['plans', 'apply'],
   // Structured sessions (the steps a watch runs) are plan; linking a run to one changes the run.
   get_run_session: ['plans', 'view'], set_run_session: ['plans', 'apply'], link_activity_to_session: ['workouts', 'apply'],
+  set_activity_review: ['workouts', 'apply'],
 }
 const RANK = { off: 0, view: 1, apply: 2 }
-const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'create_exercise', 'set_exercise_note', 'set_day_note', 'log_activity', 'import_garmin_activities', 'set_run_plan', 'set_run_session', 'link_activity_to_session'])
+const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'create_exercise', 'set_exercise_note', 'set_day_note', 'log_activity', 'import_garmin_activities', 'set_run_plan', 'set_run_session', 'link_activity_to_session', 'set_activity_review'])
 
 /** Whether a token holding `scopes` can use tool `name`. No scopes (the data folder, a paired
  *  session): every tool. A tool not in TOOL_NEEDS is never offered to a scoped token. */
@@ -56,7 +57,7 @@ export const INSTRUCTIONS = [
   'To log a session the user describes, use log_workout (dry_run first if you had to guess anything).',
   'If an exercise they need is not in the library, search under two or three names first, and only then offer create_exercise.',
   'Notes: get_notes reads the standing notes on exercises and the notes on days; set_exercise_note and set_day_note write them (read first, so you do not overwrite what the user wrote). A routine\'s own tip on an exercise goes in the routine\'s `note` instead.',
-  'Running: list_activities and get_run_summary read runs, trail runs and other sport (km, climb in metres, heart rate and zones; they are not gym workouts); get_week_plan shows the planned runs in `runs`. set_run_plan plans a simple one for a date, get_run_session and set_run_session read and write a structured one (named steps with heart-rate targets and repeated blocks, which the Trail Coach app sends to the watch), log_activity files one the user describes, import_garmin_activities brings in the Garmin collector\'s records (safe to repeat).',
+  'Running: set_activity_review writes the spoken review of a run (its own field, never the user note). list_activities and get_run_summary read runs, trail runs and other sport (km, climb in metres, heart rate and zones; they are not gym workouts); get_week_plan shows the planned runs in `runs`. set_run_plan plans a simple one for a date, get_run_session and set_run_session read and write a structured one (named steps with heart-rate targets and repeated blocks, which the Trail Coach app sends to the watch), log_activity files one the user describes, import_garmin_activities brings in the Garmin collector\'s records (safe to repeat).',
   'Weights are in the profile\'s unit (kg or lb) unless you say otherwise. Deleting needs the user\'s explicit yes.',
   'A tool that is missing was not granted: the user picks what you may see and change when they connect openGym.',
 ].join(' ')

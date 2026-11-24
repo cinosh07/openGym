@@ -33,6 +33,32 @@ function isDone(S, iso) {
 }
 
 /**
+ * The review of `iso`'s run (GET /api/token/run/review): the most recent run or trail run of that
+ * day that has one. → { date, review: null } or
+ * { date, review: { activity_id, title, sport, text, generated_at, session_date } }.
+ * The rules of a review are frontend/src/lib/activities.js readReview; this only reads.
+ */
+export function runReview(state, iso) {
+  const map = isMap(state?.activities) ? state.activities : {};
+  const hits = Object.entries(map)
+    .filter(([, a]) => isMap(a) && (a.sport === 'run' || a.sport === 'trail') && a.d === iso && isMap(a.review) && typeof a.review.text === 'string' && a.review.text.trim())
+    .sort(([, x], [, y]) => (Number(y.at) || 0) - (Number(x.at) || 0) || (Number(y._ts) || 0) - (Number(x._ts) || 0));
+  if (!hits.length) return { date: iso, review: null };
+  const [id, a] = hits[0];
+  return {
+    date: iso,
+    review: {
+      activity_id: id,
+      title: typeof a.title === 'string' && a.title ? a.title : null,
+      sport: a.sport,
+      text: a.review.text.trim(),
+      generated_at: typeof a.review.generated_at === 'string' ? a.review.generated_at : null,
+      session_date: typeof a.review.session_date === 'string' && ISO.test(a.review.session_date) ? a.review.session_date : null,
+    },
+  };
+}
+
+/**
  * `state`'s session for `iso`: { date, session: null } when there is none, else
  * { date, session: { name, type, kind, done, note?, steps, total_s, total_m } } (a plain planned run
  * with no steps has `steps: []`, so the app can tell "nothing to run on the watch").

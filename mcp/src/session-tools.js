@@ -23,7 +23,13 @@ export const getRunSession = {
     if (!S) return noState()
     const today = todayIso()
     const iso = date || today
-    return { date: iso, session: sessionView(S, iso, today) }
+    const session = sessionView(S, iso, today)
+    // The reviews of the runs that did it (set_activity_review), beside done_by.
+    const reviews = (session?.done_by || [])
+      .map(id => ({ id, a: readActivity(S.activities?.[id]) }))
+      .filter(x => x.a?.review)
+      .map(x => ({ activity_id: x.id, ...x.a.review }))
+    return { date: iso, session: session ? { ...session, ...(reviews.length ? { reviews } : {}) } : null }
   },
 }
 

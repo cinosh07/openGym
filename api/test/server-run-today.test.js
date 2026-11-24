@@ -28,7 +28,7 @@ const STATE = uid => ({
       { name: 'Z4', intensity: 'interval', action: 'run', duration_s: 180, hr_min: 165, hr_max: 178, climb_margin: false },
       { name: 'Rec', intensity: 'recovery', action: 'walk', duration_s: 120, hr_min: 60, hr_max: 140, climb_margin: true }] }] },
     '2026-11-21': { _ts: 2 } },
-  activities: { a: { d: '2026-11-20', sport: 'run', min: 30, km: 5, src: 'garmin', _ts: 1 } },
+  activities: { a: { d: '2026-11-20', sport: 'run', min: 30, km: 5, src: 'garmin', title: 'Intervalles', note: 'ma note', _ts: 1, review: { text: 'Bonne séance.', generated_at: '2026-11-20T22:00:00.000Z', model: 'claude-opus-5-5', session_date: '2026-11-20' } } },
   workouts: [{ id: 'w1', d: '2026-11-01', name: uid, start: 1, end: 2, entries: [] }],
   routines: [{ id: 'r1', name: 'Push', ex: [{ id: '0025', sets: 3, reps: 8 }] }], week: { 1: ['r1'] },
   bodyweight: [{ d: '2026-11-01', w: 80 }], measurements: [{ d: '2026-11-01', waist: 80 }],
@@ -88,4 +88,19 @@ test('a token without Plans, or none, is refused', async t => {
   assert.equal((await h.call('GET', '/api/token/run/today', { headers: bearer(workoutsOnly) })).status, 403);
   assert.equal((await h.call('GET', '/api/token/run/today')).status, 401);
   assert.equal((await h.call('GET', '/api/token/run/today', { headers: page('u_t_1') })).status, 401);
+});
+
+test('the review of a day run comes back for a token that sees workouts', async t => {
+  const h = await startServer(t);
+  const mk = async scopes => (await h.call('POST', '/api/tokens', { headers: page('u_t_1'), body: { scopes } })).body.token;
+  const workouts = await mk({ workouts: 'view' });
+  const r = await h.call('GET', '/api/token/run/review?date=2026-11-20', { headers: bearer(workouts) });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body, { date: '2026-11-20', review: { activity_id: 'a', title: 'Intervalles', sport: 'run', text: 'Bonne séance.', generated_at: '2026-11-20T22:00:00.000Z', session_date: '2026-11-20' } });
+  assert.deepEqual((await h.call('GET', '/api/token/run/review?date=2026-11-21', { headers: bearer(workouts) })).body, { date: '2026-11-21', review: null });
+  assert.equal((await h.call('GET', '/api/token/run/review', { headers: bearer(workouts) })).status, 200);
+  assert.equal((await h.call('GET', '/api/token/run/review?date=hier', { headers: bearer(workouts) })).status, 400);
+  const plansOnly = await mk({ plans: 'view' });
+  assert.equal((await h.call('GET', '/api/token/run/review', { headers: bearer(plansOnly) })).status, 403);
+  assert.equal((await h.call('GET', '/api/token/run/review')).status, 401);
 });
