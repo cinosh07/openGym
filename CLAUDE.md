@@ -28,7 +28,7 @@ web/        Multi-stage Dockerfile (builds frontend, adds catalogue/media, serve
 catalogue/  The exercise database: exercises/<id>.json, i18n/, licensed 180 px media/.
 mcp/        Optional MCP server: stdio (src/index.js, reads DATA_DIR or the api) and Streamable
             HTTP (src/http.js, the opt-in `mcp` container behind /mcp, scoped tokens only).
-            Write tools (log_workout, routines) save through the api. docs/MCP_REMOTE.md.
+            Write tools (log_workout, routines, notes, runs) save through the api. docs/MCP_REMOTE.md.
 scripts/    Build, CI and release helpers (scripts/README.md).
 website/    opengym.ch, plain HTML/CSS/JS, deployed separately.
 helm/, kubernetes/, contrib/nix/   Other ways to deploy.
@@ -147,17 +147,47 @@ together: `lib/sync-merge.js` and `api/sync-stamps.js` (parity test), `lib/glyph
 `api/coach/core/glyphs.js` (parity test), `lib/nudge.js` and `api/nudge.js`, `lib/queue.js` and
 `api/queue.js` (mirrored test cases only, nothing compares the code), and the workout card's
 button moves in `android/.../WorkoutCard.java` and `LiveActivityTick` in
-`ios/App/App/WorkoutActivity.swift` (each has its own tests). The other way round,
+`ios/App/App/WorkoutActivity.swift` (each has its own tests), and the unrolling of a structured
+run session in `lib/run-session.js` and `api/run-today.js` (`run-session.test.js` compares them).
+The other way round,
 `lib/coach-local.js` imports `api/coach/core/` directly so the phones run the same coach pipeline.
 
 ### MCP server (`mcp/src`)
 
 Stdio MCP bridge (`@modelcontextprotocol/sdk`) that reads one user's data straight from
 `DATA_DIR`. `state.js` loads and derives the data, `tools.js` defines the read tools (zod schemas),
-`labels.js` maps keys to readable labels, `index.js` wires it together. The one write tool,
-`log_workout` (`write-tools.js`), never writes the file: it builds the workout with
-`frontend/src/lib/log-workout.js` and saves it with `PUT /api/data` over a paired-session token
-(`api-client.js`, `scripts/pair.mjs`), the way a device syncs. See `mcp/README.md`.
+`labels.js` maps keys to readable labels, `index.js` wires it together, `server.js` lists every
+tool with what a scoped token needs for it (`TOOL_NEEDS`). The write tools never write the file:
+`log_workout` (`write-tools.js`) builds the workout with `frontend/src/lib/log-workout.js` and
+saves it with `PUT /api/data` over a paired-session token (`api-client.js`, `scripts/pair.mjs`),
+the way a device syncs; the others (routines, `exercise-tools.js`, `note-tools.js`,
+`run-tools.js`, `session-tools.js`) go through `writePlan` in `routine-tools.js`, which does the
+same with a retry on 409. Their rules are pure helpers in `frontend/src/lib` with a test beside
+them. See `mcp/README.md`.
+
+### Running and trail (`lib/activities.js`, fork branch `feat/course-trail`)
+
+Runs are **activities**, not workouts (no sets, no volume): `S.activities[id]` carries, besides
+`{ d, sport, min, km, at, title, note, src }`, the watch's numbers (`terrain`, `asc`/`desc` in
+metres, `avgHr`/`maxHr`, `zones` = seconds in Z1..Z5, `cad`, `te`/`teAn`, `load`), `gid` (Garmin's
+id), `sessionDate` (the planned session it counts for) and `review` (the spoken review of the run,
+`{ text, generated_at, model, session_date }`, its own field: writing it never touches `note`).
+Sport `trail` sits beside `run`; distances are km and climbs metres whatever the weight unit.
+
+- `lib/activities-garmin.js`: the Pi's Garmin collector records into activities (MCP
+  `import_garmin_activities`, `mcp/scripts/import-garmin.mjs`). Safe to repeat: one id per Garmin
+  id, a removed entry stays removed, a Health Connect entry over the same time is enriched.
+- `lib/run-plan.js`: `S.runPlan[date]` (one per date, a stamped map in `STAMPED_MAPS` and
+  `KEY_CATEGORY` under `plans`): a planned run, or with `name`, `type` and `steps` a structured
+  session (`lib/run-session.js`: steps and repeated blocks under the watch's rules: names of 24
+  characters, heart rate 40 to 230 bpm, 60 steps once unrolled, `climb_margin` only on easy steps).
+  A run on its date (or linked by `sessionDate`) marks it done. `runSummary` is the week of running.
+- `lib/activity-review.js`: writing `review` (MCP `set_activity_review`).
+- Token routes for the Trail Coach app: `GET /api/token/run/today` (the day's session, steps
+  unrolled, Plans at view) and `GET /api/token/run/review` (the day's reviewed run, Workouts at
+  view), both in `api/run-today.js`.
+- MCP: `list_activities`, `get_run_summary`, `log_activity`, `set_run_plan`, `get_run_session`,
+  `set_run_session`, `link_activity_to_session`, `set_activity_review`; `get_week_plan` has `runs`.
 
 ### Passkeys and self-hosting constraints
 
