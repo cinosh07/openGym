@@ -188,6 +188,14 @@ Sport `trail` sits beside `run`; distances are km and climbs metres whatever the
   view), both in `api/run-today.js`.
 - MCP: `list_activities`, `get_run_summary`, `log_activity`, `set_run_plan`, `get_run_session`,
   `set_run_session`, `link_activity_to_session`, `set_activity_review`; `get_week_plan` has `runs`.
+- In the app (read only: runs are planned in Trail Coach or by Claude): a planned run not yet done
+  is a light blue dot (`.sport-plan`, the run's blue at half opacity) under its day in Home's week
+  strip (`views/Home.jsx`) and in the month calendar (`sheets.jsx` Calendar), beside the gym
+  session's dot when both fall on one day (`.dots` / `.cal-dots`); a run or match done is the
+  plain blue dot (`.sport`). Home's today row names today's planned run instead of "Rest day", and
+  the day sheet (`DayOverride`) shows the planned run with its numbers and a check once done.
+  Tests: `views/Home.run-plan.test.jsx`, `sheets.run-plan.test.jsx`. The phone app embeds the web
+  code: an APK rebuild (`perso/build-android.ps1`) is needed for it to show a UI change.
 
 ### Passkeys and self-hosting constraints
 
