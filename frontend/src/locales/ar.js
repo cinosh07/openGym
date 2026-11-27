@@ -5956,4 +5956,5 @@ export default {
   "Trail run": "الجري على المسارات",
   "From Garmin": "من Garmin",
   "Climb": "التسلق",
+  "Planned run": "جري مخطط",
 }

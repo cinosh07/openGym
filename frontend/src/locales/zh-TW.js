@@ -5894,4 +5894,5 @@ export default {
   "Trail run": "越野跑",
   "From Garmin": "來自 Garmin",
   "Climb": "爬升",
+  "Planned run": "計畫跑步",
 }

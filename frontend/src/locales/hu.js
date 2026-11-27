@@ -5904,4 +5904,5 @@ export default {
   "Trail run": "Terepfutás",
   "From Garmin": "Garminból",
   "Climb": "Emelkedés",
+  "Planned run": "Tervezett futás",
 }

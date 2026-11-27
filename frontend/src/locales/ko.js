@@ -5901,4 +5901,5 @@ export default {
   "Trail run": "트레일 러닝",
   "From Garmin": "Garmin에서",
   "Climb": "상승 고도",
+  "Planned run": "예정된 달리기",
 }

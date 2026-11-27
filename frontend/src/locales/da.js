@@ -5841,4 +5841,5 @@ export default {
   "Trail run": "Trailløb",
   "From Garmin": "Fra Garmin",
   "Climb": "Stigning",
+  "Planned run": "Planlagt løbetur",
 }

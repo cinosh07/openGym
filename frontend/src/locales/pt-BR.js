@@ -4330,6 +4330,7 @@ export const PT_BR_OVERRIDES = {
   "Trail run": "Corrida de trilha",
   "From Garmin": "Do Garmin",
   "Climb": "Subida",
+  "Planned run": "Corrida planejada",
 }
 
 export default { ...pt, ...PT_BR_OVERRIDES }

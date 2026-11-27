@@ -5867,4 +5867,5 @@ export default {
   "Trail run": "Trailový běh",
   "From Garmin": "Z Garminu",
   "Climb": "Stoupání",
+  "Planned run": "Plánovaný běh",
 }

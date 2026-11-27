@@ -5867,4 +5867,5 @@ export default {
   "Trail run": "دویدن در مسیر طبیعی",
   "From Garmin": "از Garmin",
   "Climb": "ارتفاع‌گیری",
+  "Planned run": "دویدن برنامه‌ریزی‌شده",
 }

@@ -5901,4 +5901,5 @@ export default {
   "Trail run": "Patika koşusu",
   "From Garmin": "Garmin'den",
   "Climb": "Yükseliş",
+  "Planned run": "Planlanan koşu",
 }

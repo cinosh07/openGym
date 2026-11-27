@@ -5897,4 +5897,5 @@ export default {
   "Trail run": "Takų bėgimas",
   "From Garmin": "Iš „Garmin“",
   "Climb": "Pakilimas",
+  "Planned run": "Suplanuotas bėgimas",
 }

@@ -5901,4 +5901,5 @@ export default {
   "Trail run": "Corrida de trail",
   "From Garmin": "Do Garmin",
   "Climb": "Subida",
+  "Planned run": "Corrida planeada",
 }

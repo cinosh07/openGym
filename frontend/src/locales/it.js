@@ -5911,4 +5911,5 @@ export default {
   "Trail run": "Trail running",
   "From Garmin": "Da Garmin",
   "Climb": "Dislivello positivo",
+  "Planned run": "Corsa pianificata",
 }

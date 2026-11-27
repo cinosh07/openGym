@@ -5912,4 +5912,5 @@ export default {
   "Trail run": "วิ่งเทรล",
   "From Garmin": "จาก Garmin",
   "Climb": "ความสูงสะสม",
+  "Planned run": "การวิ่งที่วางแผนไว้",
 }

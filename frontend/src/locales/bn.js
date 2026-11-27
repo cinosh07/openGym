@@ -5980,4 +5980,5 @@ export default {
   "Trail run": "ট্রেইল রান",
   "From Garmin": "Garmin থেকে",
   "Climb": "আরোহণ",
+  "Planned run": "পরিকল্পিত দৌড়",
 }

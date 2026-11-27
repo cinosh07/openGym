@@ -5867,4 +5867,5 @@ export default {
   "Trail run": "Chạy địa hình",
   "From Garmin": "Từ Garmin",
   "Climb": "Độ cao leo",
+  "Planned run": "Buổi chạy đã lên lịch",
 };

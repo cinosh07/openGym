@@ -129,8 +129,9 @@ import { streakWeeks } from './lib/streak-explain.js'
 import { gymNoteText, withGymNote } from './lib/journal.js'
 import { recoveryDays, recoveryOn } from './lib/recovery-sessions.js'
 import { recoverySheet, RecoveryRow } from './components/RecoverySheet.jsx'
-import { activityDays, activitiesOn } from './lib/activities.js'
-import { activitySheet, ActivityRow } from './components/ActivitySheet.jsx'
+import { activityDays, activitiesOn, SPORT_LABEL } from './lib/activities.js'
+import { activitySheet, ActivityRow, distText } from './components/ActivitySheet.jsx'
+import { runPlanBetween } from './lib/run-plan.js'
 import { StreakSummary, StreakLegend, WeekMark, WeekNote } from './components/StreakCalendar.jsx'
 import { copyText } from './lib/clipboard.js'
 import { queueRemaining, pinState } from './lib/queue.js'
@@ -3398,6 +3399,8 @@ function DayOverride({ iso, close }) {
   const note = dayNoteOf(st, iso)
   const recs = recoveryOn(st, iso)
   const acts = activitiesOn(st, iso)
+  // The run planned for this day (lib/run-plan.js: from Claude or Trail Coach), with how it stands.
+  const runPlan = runPlanBetween(st, iso, iso, todayISO())[0] || null
   const canNote = !!note || (canNoteDay(iso) && !workoutsOn(st, iso).length)
   // The coach week's sessions still to do come first, in slot order: picking one here pins it
   // to this day — the same per-date override, read back by queueNext (lib/queue.js). A session
@@ -3431,6 +3434,21 @@ function DayOverride({ iso, close }) {
           ? <><div className="tt">{note.tag ? t(DAY_NOTE_LABEL[note.tag]) : t('Day note')}</div>{note.text && <div className="ss" style={{ whiteSpace: 'pre-wrap' }}>{note.text}</div>}</>
           : <div className="tt">{t('Add a note for this day')}</div>}</div>
         <Icon name={note ? 'pencil' : 'plus'} className="chev" />
+      </div>
+    </div>}
+    {/* The run planned for this day (lib/run-plan.js). Read only here: it is planned in Trail Coach or by Claude. */}
+    {runPlan && <div className="day-note day-recov" style={{ marginBottom: 14 }}>
+      <div className="item act-row run-plan-row" data-run-plan={iso}>
+        <span className="lrow-i act-i" aria-hidden="true"><Icon name={runPlan.kind === 'trail' ? 'tree' : 'figureRun'} /></span>
+        <div className="grow"><div className="tt">{runPlan.name || t(SPORT_LABEL[runPlan.kind])}</div>
+          <div className="ss">{[
+            t('Planned run'),
+            runPlan.min ? t('{0} min', runPlan.min) : null,
+            runPlan.km ? distText(st, runPlan.km) : null,
+            runPlan.asc ? `↑ ${runPlan.asc} m` : null,
+            runPlan.note || null,
+          ].filter(Boolean).join(' · ')}</div></div>
+        {runPlan.status === 'done' && <Icon name="check" className="accent" />}
       </div>
     </div>}
     {/* Activities on this day (lib/activities.js): a run, a match. Logged by hand here too. */}
@@ -3884,6 +3902,8 @@ function Calendar({ start, close, help = false }) {
   const recDays = useMemo(() => recoveryDays(st), [st.recoverySessions]) // eslint-disable-line react-hooks/exhaustive-deps
   // Days with a run or a match (lib/activities.js): a blue dot of their own.
   const actDays = useMemo(() => activityDays(st), [st.activities]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Planned runs (lib/run-plan.js) not yet done: a hollow blue dot (a done one shows as the run's own dot).
+  const runPlanDays = useMemo(() => new Set(runPlanBetween(st, '0000-01-01', '9999-12-31', todayISO()).filter(p => p.status !== 'done').map(p => p.date)), [st.runPlan, st.activities]) // eslint-disable-line react-hooks/exhaustive-deps
   const [selWk, setSelWkRaw] = useState(null)
   // A tapped missed planned day (its line in WeekNote); a week and a day are never both picked.
   const [selDay, setSelDay] = useState(null)
@@ -3922,7 +3942,9 @@ function Calendar({ start, close, help = false }) {
     const moved = !!ws && ovr && st.dayPlan[iso] !== 'rest'
     const rec = !ws && recDays.has(iso)
     const act = !ws && actDays.has(iso)
-    const dotCls = ws ? (moved ? 'done moved' : 'done') : note ? 'noted' : act ? 'sport' : rec ? 'recov' : missed ? 'miss' : ovr && planned ? 'ovr' : planned ? 'plan' : ''
+    // A run planned for a day to come (or today), when no gym session is planned there.
+    const runPlanned = !ws && !act && runPlanDays.has(iso) && iso >= today
+    const dotCls = ws ? (moved ? 'done moved' : 'done') : note ? 'noted' : act ? 'sport' : rec ? 'recov' : missed ? 'miss' : ovr && planned ? 'ovr' : planned ? 'plan' : runPlanned ? 'sport-plan' : ''
     const wkOf = weeks ? weekKey(iso, weekStartOf(st)) : null
     const frozenDay = !!wkOf && weeks.log.get(wkOf)?.s === 'frozen'
     const excusedDay = !!wkOf && weeks.log.get(wkOf)?.s === 'excused'
@@ -3934,7 +3956,10 @@ function Calendar({ start, close, help = false }) {
       if (!ws) { close(); dayOverrideSheet(iso); return }
       if (ws.length === 1) { close(); workoutDetailSheet(ws[0]); return }
       close(); ui().openSheet(c2 => <><h3>{fmtDate(iso, true)}</h3><div className="list">{ws.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { c2(); workoutDetailSheet(w) }} />)}</div></>)
-    }}><span>{d}</span><i className={dotCls} /></button>)
+    }}><span>{d}</span>{runPlanned && dotCls !== 'sport-plan'
+      // A gym session and a run both planned (or a note, a missed plan): the run's dot beside the other.
+      ? <span className="cal-dots"><i className={dotCls} /><i className="sport-plan" /></span>
+      : <i className={dotCls} />}</button>)
     // The week's mark closes its row (the last row too, short as it may be: it sits in column 8).
     if (weeks && ((startOffset + d) % 7 === 0 || d === daysIn)) {
       cells.push(<WeekMark key={'w' + wkOf} wk={wkOf} entry={weeks.log.get(wkOf)} selected={selWk === wkOf} onSelect={setSelWk} />)
@@ -3960,6 +3985,8 @@ function Calendar({ start, close, help = false }) {
         <span><i style={{ background: 'var(--teal)' }} />{t('Recovery')}</span>}
       {[...actDays].some(k => k.startsWith(y + '-' + String(mo + 1).padStart(2, '0'))) &&
         <span><i style={{ background: 'var(--blue)' }} />{t('Sport')}</span>}
+      {[...runPlanDays].some(k => k >= today && k.startsWith(y + '-' + String(mo + 1).padStart(2, '0'))) &&
+        <span><i className="sport-plan" />{t('Planned run')}</span>}
     </div>
     {weeks && <><StreakLegend /><WeekNote wk={selWk} day={selDay}
       entry={selDay ? weeks.log.get(weekKey(selDay, weekStartOf(st))) : selWk ? weeks.log.get(selWk) : null}

@@ -5866,4 +5866,5 @@ export default {
   "Trail run": "Lari trail",
   "From Garmin": "Dari Garmin",
   "Climb": "Tanjakan",
+  "Planned run": "Lari terencana",
 };
