@@ -175,6 +175,10 @@ check-in in `S.measurements` with `lib/measurements.js`, values in the units the
 (lengths cm/in, custom fields in their own unit, converted to the stored cm/kg). An unknown field
 is created in `S.customMeasurements` only when the value gives its `unit`; a built-in field given a
 value is switched on in `measurementEnabled`. Scope: Measurements (not in the default either).
+Carl's Arboleaf scale reports go in under 10 fixed field names (Body fat, Skeletal muscle, Lean
+body mass, Bone mass, Body water, Protein, Subcutaneous fat, Visceral fat, BMR, Metabolic age,
+created 29 Dec 2026), set by the skill `rapport-balance-carl` (outside the repo); renaming one in
+the app breaks the skill's match.
 
 ### Running and trail (`lib/activities.js`, fork branch `feat/course-trail`)
 
