@@ -170,6 +170,12 @@ own `lib/weigh-ins.js` (`addWeighIn`, `editWeighIn`, `removeWeighIn`); `get_body
 reading's `id` for it. It needs Body weight at "Change directly", which the connector's default
 scope (`bodyweight:view`) does not have: the user picks it when connecting.
 
+`get_measurements` / `set_measurements` (fork, `measurement-tools.js`) read and write one day's
+check-in in `S.measurements` with `lib/measurements.js`, values in the units the profile shows
+(lengths cm/in, custom fields in their own unit, converted to the stored cm/kg). An unknown field
+is created in `S.customMeasurements` only when the value gives its `unit`; a built-in field given a
+value is switched on in `measurementEnabled`. Scope: Measurements (not in the default either).
+
 ### Running and trail (`lib/activities.js`, fork branch `feat/course-trail`)
 
 Runs are **activities**, not workouts (no sets, no volume): `S.activities[id]` carries, besides

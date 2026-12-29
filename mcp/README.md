@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Fifteen read-only tools, and fourteen that write:
+Sixteen read-only tools, and fifteen that write:
 
 | Tool | What it answers |
 |---|---|
@@ -79,6 +79,7 @@ Fifteen read-only tools, and fourteen that write:
 | `list_workouts` | Recent sessions — newest first, with dates, sets done/planned, volume, duration, PRs. |
 | `get_workout` | Full set-by-set breakdown of one session, by `workout_id` or by date. On a day with two sessions the date alone returns both ids to pick from rather than guessing at one. `form_videos` says how many sets were filmed; the videos themselves never leave the app. A set with a note of its own (set menu → Note) carries it as `sets[].note`. |
 | `get_bodyweight` | Weigh-ins, one value per day (the profile's "Daily weigh-in value": morning, average or last), each day's readings with their times, the latest weight, the goal line, and deltas vs goal. |
+| `get_measurements` | Body measurements, one check-in per day: tape measures, body fat %, blood pressure, and the profile's own fields (a smart scale's skeletal muscle, visceral fat…), in the units the profile shows. Lists every field with its unit. |
 | `estimate_1rm` | All-time best 1RM for an exercise + the trend, or a PR table across all exercises. |
 | `muscle_balance` | Which muscles I've trained this week/month/all-time, ranked + which I've neglected. |
 | `get_programme` | My programmes (routines as a block of weeks with %1RM / RPE targets), and which week of the running one I'm in. |
@@ -101,6 +102,7 @@ Fifteen read-only tools, and fourteen that write:
 | `link_activity_to_session` | *Writes.* Say which planned session a logged run counts for when it is not the one of its own day. Needs Workouts at "Change directly". |
 | `set_activity_review` | *Writes.* The spoken review of a run (read aloud by Trail Coach after the run, at `GET /api/token/run/review`): its own field, never the user note; empty text clears it. Needs Workouts at "Change directly". |
 | `set_bodyweight` | *Writes.* Add a weigh-in (now, or a given day and time), correct one (`reading_id` from `get_bodyweight`) or remove one. In the profile's unit; the day's value follows the "Daily weigh-in value" setting. Needs Body weight at "Change directly". |
+| `set_measurements` | *Writes.* One day's measurements (a smart-scale report at once), each in its field's unit; the day's other values stay. A field the profile lacks is created as its own when the value gives a `unit`. Needs Measurements at "Change directly". |
 
 `get_routine` and `preview_session` answer two different questions, and confusing them is the
 easiest way for a coach to give wrong advice. `get_routine` reports what the routine *stores*.
