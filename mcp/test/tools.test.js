@@ -651,7 +651,7 @@ describe('get_bodyweight', () => {
     S.bwDaily = 'avg'
     const r = call('get_bodyweight', { from: '2099-01-02', to: '2099-01-02' })
     expect(r.daily_value).toBe('avg')
-    expect(r.entries).toEqual([{ date: '2099-01-02', weight: 80.8, delta_vs_goal: expect.any(Number), readings: [{ time: '07:05', weight: 80.2 }, { time: '21:40', weight: 81.4, source: 'hc' }] }])
+    expect(r.entries).toEqual([{ date: '2099-01-02', weight: 80.8, delta_vs_goal: expect.any(Number), readings: [{ id: 'a', time: '07:05', weight: 80.2 }, { id: 'b', time: '21:40', weight: 81.4, source: 'hc' }] }])
     const old = call('get_bodyweight').entries[0]
     expect(old.readings).toHaveLength(1)
     expect(old.readings[0].weight).toBe(old.weight)

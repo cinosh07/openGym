@@ -161,9 +161,14 @@ tool with what a scoped token needs for it (`TOOL_NEEDS`). The write tools never
 `log_workout` (`write-tools.js`) builds the workout with `frontend/src/lib/log-workout.js` and
 saves it with `PUT /api/data` over a paired-session token (`api-client.js`, `scripts/pair.mjs`),
 the way a device syncs; the others (routines, `exercise-tools.js`, `note-tools.js`,
-`run-tools.js`, `session-tools.js`) go through `writePlan` in `routine-tools.js`, which does the
-same with a retry on 409. Their rules are pure helpers in `frontend/src/lib` with a test beside
-them. See `mcp/README.md`.
+`run-tools.js`, `session-tools.js`, `bodyweight-tools.js`) go through `writePlan` in
+`routine-tools.js`, which does the same with a retry on 409. Their rules are pure helpers in
+`frontend/src/lib` with a test beside them. See `mcp/README.md`.
+
+`set_bodyweight` (fork, `bodyweight-tools.js`) adds, corrects or removes a weigh-in with the app's
+own `lib/weigh-ins.js` (`addWeighIn`, `editWeighIn`, `removeWeighIn`); `get_bodyweight` gives each
+reading's `id` for it. It needs Body weight at "Change directly", which the connector's default
+scope (`bodyweight:view`) does not have: the user picks it when connecting.
 
 ### Running and trail (`lib/activities.js`, fork branch `feat/course-trail`)
 

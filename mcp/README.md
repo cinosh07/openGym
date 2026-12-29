@@ -68,7 +68,7 @@ the server's stderr.
 
 ## Tools
 
-Fifteen read-only tools, and thirteen that write:
+Fifteen read-only tools, and fourteen that write:
 
 | Tool | What it answers |
 |---|---|
@@ -100,6 +100,7 @@ Fifteen read-only tools, and thirteen that write:
 | `set_run_session` | *Writes.* Create, replace or clear a structured session ("VO2 6 × 3 min Z4 / 2 min recovery"), with the watch's rules checked (heart rate 40 to 230 bpm, 24-character names, 60 steps once unrolled, climb margin only on easy steps). Needs Plans at "Change directly". |
 | `link_activity_to_session` | *Writes.* Say which planned session a logged run counts for when it is not the one of its own day. Needs Workouts at "Change directly". |
 | `set_activity_review` | *Writes.* The spoken review of a run (read aloud by Trail Coach after the run, at `GET /api/token/run/review`): its own field, never the user note; empty text clears it. Needs Workouts at "Change directly". |
+| `set_bodyweight` | *Writes.* Add a weigh-in (now, or a given day and time), correct one (`reading_id` from `get_bodyweight`) or remove one. In the profile's unit; the day's value follows the "Daily weigh-in value" setting. Needs Body weight at "Change directly". |
 
 `get_routine` and `preview_session` answer two different questions, and confusing them is the
 easiest way for a coach to give wrong advice. `get_routine` reports what the routine *stores*.
